@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promo-skapare för Anthias</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --panel: #1c1f26;
+      --border: #2e333d;
+      --text: #f1f3f5;
+      --muted: #9aa1ac;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-reset:hover { color: var(--text); border-color: var(--muted); }
+    p.sub { font-size: 0.85rem; color: var(--muted); margin: 0 0 18px; }
+    .card {
+      background: #14171c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    label { display: block; font-size: 0.82rem; margin-bottom: 4px; color: #d1d5db; }
+    input[type="text"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    input[type="file"] {
+      width: 100%;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .saved-file-info {
+      font-size: 0.78rem;
+      color: var(--success);
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    input[type="range"] { width: 100%; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-preview { background: #374151; color: white; }
+    .btn-preview:hover { background: #4b5563; }
+    .btn-export { background: var(--accent); color: white; }
+    .btn-export:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    canvas {
+      background: #000;
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      border: 1px solid var(--border);
+    }
+    #status {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 22px;
+      text-align: center;
+    }
+    .recording { color: var(--success) !important; font-weight: 600; }
+    .error { color: var(--danger) !important; font-weight: 600; }
+    #download-link-box {
+      margin-top: 12px;
+    }
+    .download-btn {
+      display: inline-block;
+      background: var(--success);
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="header-row">
+      <h1>Promo-skapare</h1>
+      <button class="btn-reset" id="btn-reset" title="Rensa sparade filer och inställningar">Återställ</button>
+    </div>
+    <p class="sub">Dina filer och inställningar sparas automatiskt i webbläsaren.</p>
+
+    <div class="card">
+      <h3>Bild / Klipp 1</h3>
+      <input type="file" id="file-0" accept="image/*,video/*" />
+      <div class="saved-file-info" id="file-info-0"></div>
+      <input type="text" id="text-0" value="EN PLATS FÖR LIVET" placeholder="Text för bild 1..." />
+    </div>
+
+    <div class="card">
+      <h3>Bild / Klipp 2</h3>
+      <input type="file" id="file-1" accept="image/*,video/*" />
+      <div class="saved-file-info" id="file-info-1"></div>
+      <input type="text" id="text-1" value="ÄKTA GEMENSKAP" placeholder="Text för bild 2..." />
+    </div>
+
+    <div class="card">
+      <h3>Bild / Klipp 3</h3>
+      <input type="file" id="file-2" accept="image/*,video/*" />
+      <div class="saved-file-info" id="file-info-2"></div>
+      <input type="text" id="text-2" value="TRO, HOPP & MUSIK" placeholder="Text för bild 3..." />
+    </div>
+
+    <div class="card">
+      <h3>Bild / Klipp 4</h3>
+      <input type="file" id="file-3" accept="image/*,video/*" />
+      <div class="saved-file-info" id="file-info-3"></div>
+      <input type="text" id="text-3" value="VÄLKOMMEN TILL TABERNAKLET" placeholder="Text för bild 4..." />
+    </div>
+
+    <div class="card">
+      <h3>Bild & Video-inställningar</h3>
+      <div class="grid-2">
+        <div>
+          <label>Format (Anthias = 16:9)</label>
+          <select id="aspect">
+            <option value="16:9" selected>16:9 (1920×1080)</option>
+            <option value="16:9-hd">16:9 HD (1280×720)</option>
+            <option value="9:16">9:16 (1080×1920)</option>
+          </select>
+        </div>
+        <div>
+          <label>Sekunder per bild: <span id="val-dur">4</span>s</label>
+          <input type="range" id="duration" min="2" max="8" step="0.5" value="4" />
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="media-motion" checked />
+        Rörelse på alla bilder/filmer (Ja / Nej)
+      </label>
+
+      <div class="grid-2">
+        <div>
+          <label>Rörelsemängd (Zoom): <span id="val-zoom">12</span>%</label>
+          <input type="range" id="zoom" min="2" max="25" step="1" value="12" />
+        </div>
+        <div>
+          <label>Mörk tonplatta: <span id="val-dim">35</span>%</label>
+          <input type="range" id="dim" min="0" max="70" step="5" value="35" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Fade In (start): <span id="val-fadein">1.0</span>s</label>
+          <input type="range" id="fadein" min="0" max="3" step="0.5" value="1.0" />
+        </div>
+        <div>
+          <label>Fade Out (slut): <span id="val-fadeout">1.5</span>s</label>
+          <input type="range" id="fadeout" min="0" max="3" step="0.5" value="1.5" />
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="grayscale" checked />
+        Svartvitt / gråskala med ökad kontrast
+      </label>
+    </div>
+
+    <div class="card">
+      <h3>Textinställningar</h3>
+      <div class="grid-3">
+        <div>
+          <label>Storlek</label>
+          <select id="text-size">
+            <option value="small" selected>Liten</option>
+            <option value="medium">Mellan</option>
+            <option value="large">Stor</option>
+          </select>
+        </div>
+        <div>
+          <label>Riktning</label>
+          <select id="text-dir">
+            <option value="up" selected>Upp</option>
+            <option value="down">Ner</option>
+            <option value="left">Vänster</option>
+            <option value="right">Höger</option>
+            <option value="none">Ingen</option>
+          </select>
+        </div>
+        <div>
+          <label>Rörelse</label>
+          <select id="text-amount">
+            <option value="little">Lite</option>
+            <option value="medium" selected>Mellan</option>
+            <option value="much">Mycket</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-preview" id="btn-preview">▶ Förhandsgranska</button>
+      <button class="btn-export" id="btn-export">⬇ Exportera video</button>
+    </div>
+  </div>
+
+  <div class="preview-area">
+    <canvas id="canvas" width="1920" height="1080"></canvas>
+    <div id="status">Laddar sparade inställningar...</div>
+    <div id="download-link-box"></div>
+  </div>
+
+<script>
+  const STORAGE_KEY = "anthias_promo_settings_v1";
+  const DB_NAME = "AnthiasPromoMediaDB";
+  const STORE_NAME = "mediaFiles";
+
+  const mediaItems = [null, null, null, null];
+  let isExporting = false;
+  let animFrameId = null;
+
+  // --- IndexedDB för att spara valda bilder/filmer mellan sessioner ---
+  function openMediaDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveMediaToDB(index, file) {
+    try {
+      const db = await openMediaDB();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put({
+        name: file.name,
+        type: file.type,
+        blob: file
+      }, `slot-${index}`);
+    } catch (e) {
+      console.warn("Kunde inte spara fil i IndexedDB:", e);
+    }
+  }
+
+  async function loadMediaFromDB(index) {
+    try {
+      const db = await openMediaDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(`slot-${index}`);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function clearAllSavedData() {
+    localStorage.removeItem(STORAGE_KEY);
+    try {
+      const db = await openMediaDB();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+    } catch (_) {}
+    location.reload();
+  }
+
+  // --- localStorage för att spara alla reglage, val och texter ---
+  function saveSettingsToStorage() {
+    const data = {
+      texts: [0, 1, 2, 3].map(i => document.getElementById(`text-${i}`).value),
+      aspect: document.getElementById("aspect").value,
+      duration: document.getElementById("duration").value,
+      mediaMotion: document.getElementById("media-motion").checked,
+      zoom: document.getElementById("zoom").value,
+      dim: document.getElementById("dim").value,
+      fadein: document.getElementById("fadein").value,
+      fadeout: document.getElementById("fadeout").value,
+      grayscale: document.getElementById("grayscale").checked,
+      textSize: document.getElementById("text-size").value,
+      textDir: document.getElementById("text-dir").value,
+      textAmount: document.getElementById("text-amount").value
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  function applyAspectCanvas(val) {
+    if (val === "16:9") {
+      canvas.width = 1920; canvas.height = 1080;
+    } else if (val === "16:9-hd") {
+      canvas.width = 1280; canvas.height = 720;
+    } else {
+      canvas.width = 1080; canvas.height = 1920;
+    }
+  }
+
+  function loadSettingsFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+
+      if (Array.isArray(d.texts)) {
+        d.texts.forEach((txt, i) => {
+          const el = document.getElementById(`text-${i}`);
+          if (el && typeof txt === "string") el.value = txt;
+        });
+      }
+      if (d.aspect) {
+        document.getElementById("aspect").value = d.aspect;
+        applyAspectCanvas(d.aspect);
+      }
+      if (d.duration !== undefined) {
+        document.getElementById("duration").value = d.duration;
+        document.getElementById("val-dur").textContent = d.duration;
+      }
+      if (d.mediaMotion !== undefined) {
+        document.getElementById("media-motion").checked = d.mediaMotion;
+        document.getElementById("zoom").disabled = !d.mediaMotion;
+      }
+      if (d.zoom !== undefined) {
+        document.getElementById("zoom").value = d.zoom;
+        document.getElementById("val-zoom").textContent = d.zoom;
+      }
+      if (d.dim !== undefined) {
+        document.getElementById("dim").value = d.dim;
+        document.getElementById("val-dim").textContent = d.dim;
+      }
+      if (d.fadein !== undefined) {
+        document.getElementById("fadein").value = d.fadein;
+        document.getElementById("val-fadein").textContent = d.fadein;
+      }
+      if (d.fadeout !== undefined) {
+        document.getElementById("fadeout").value = d.fadeout;
+        document.getElementById("val-fadeout").textContent = d.fadeout;
+      }
+      if (d.grayscale !== undefined) {
+        document.getElementById("grayscale").checked = d.grayscale;
+      }
+      if (d.textSize) document.getElementById("text-size").value = d.textSize;
+      if (d.textDir) document.getElementById("text-dir").value = d.textDir;
+      if (d.textAmount) document.getElementById("text-amount").value = d.textAmount;
+    } catch (e) {
+      console.warn("Kunde inte läsa sparade inställningar:", e);
+    }
+  }
+
+  function loadBlobIntoSlot(index, blob, fileName, fileType, autoPreview = true) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(blob);
+      const infoEl = document.getElementById(`file-info-${index}`);
+      if (infoEl) infoEl.textContent = `Sparad fil: ${fileName}`;
+
+      if (fileType.startsWith("video/")) {
+        const vid = document.createElement("video");
+        vid.src = url;
+        vid.muted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        vid.preload = "auto";
+        vid.onloadeddata = () => {
+          mediaItems[index] = { type: "video", el: vid };
+          if (autoPreview) triggerLivePreview();
+          resolve();
+        };
+        vid.onerror = () => resolve();
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          mediaItems[index] = { type: "image", el: img };
+          if (autoPreview) triggerLivePreview();
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = url;
+      }
+    });
+  }
+
+  function triggerLivePreview() {
+    saveSettingsToStorage();
+    if (!isExporting) runPreview();
+  }
+
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`text-${i}`).addEventListener("input", triggerLivePreview);
+
+    document.getElementById(`file-${i}`).addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      await saveMediaToDB(i, file);
+      await loadBlobIntoSlot(i, file, file.name, file.type, true);
+      document.getElementById("status").textContent = `Laddade in och sparade "${file.name}" för scen ${i + 1}.`;
+    });
+  }
+
+  const bindRange = (id, labelId) => {
+    const el = document.getElementById(id);
+    const lbl = document.getElementById(labelId);
+    el.addEventListener("input", () => {
+      lbl.textContent = el.value;
+      triggerLivePreview();
+    });
+  };
+  bindRange("duration", "val-dur");
+  bindRange("zoom", "val-zoom");
+  bindRange("dim", "val-dim");
+  bindRange("fadein", "val-fadein");
+  bindRange("fadeout", "val-fadeout");
+
+  document.getElementById("grayscale").addEventListener("change", triggerLivePreview);
+  document.getElementById("media-motion").addEventListener("change", (e) => {
+    document.getElementById("zoom").disabled = !e.target.checked;
+    triggerLivePreview();
+  });
+  document.getElementById("text-size").addEventListener("change", triggerLivePreview);
+  document.getElementById("text-dir").addEventListener("change", triggerLivePreview);
+  document.getElementById("text-amount").addEventListener("change", triggerLivePreview);
+
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+
+  document.getElementById("aspect").addEventListener("change", (e) => {
+    applyAspectCanvas(e.target.value);
+    triggerLivePreview();
+  });
+
+  function drawFallbackBackground(sceneIndex, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const grad = ctx.createRadialGradient(
+      canvas.width / 2, canvas.height / 2, 80,
+      canvas.width / 2, canvas.height / 2, canvas.width * 0.75
+    );
+    const shades = ["#232b35", "#29323d", "#1e252e", "#2b3540"];
+    grad.addColorStop(0, shades[sceneIndex % 4]);
+    grad.addColorStop(1, "#0b0d10");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
+  function drawMediaCover(media, sceneIndex, scale, alpha) {
+    if (!media) {
+      drawFallbackBackground(sceneIndex, alpha);
+      return;
+    }
+    const el = media.el;
+    const mw = media.type === "video" ? el.videoWidth : el.naturalWidth;
+    const mh = media.type === "video" ? el.videoHeight : el.naturalHeight;
+    if (!mw || !mh) {
+      drawFallbackBackground(sceneIndex, alpha);
+      return;
+    }
+
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const baseRatio = Math.max(cw / mw, ch / mh);
+    const drawW = mw * baseRatio * scale;
+    const drawH = mh * baseRatio * scale;
+    const offsetX = (cw - drawW) / 2;
+    const offsetY = (ch - drawH) / 2;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (document.getElementById("grayscale").checked) {
+      ctx.filter = "grayscale(100%) contrast(115%)";
+    } else {
+      ctx.filter = "none";
+    }
+    ctx.drawImage(el, offsetX, offsetY, drawW, drawH);
+    ctx.restore();
+  }
+
+  function drawAnimatedText(text, progress, alpha) {
+    if (!text.trim()) return;
+    ctx.save();
+
+    const dir = document.getElementById("text-dir").value;
+    const amountKey = document.getElementById("text-amount").value;
+    const sizeKey = document.getElementById("text-size").value;
+
+    const scaleFactor = canvas.width / 1920;
+    const amountMap = {
+      little: { entry: 24 * scaleFactor, drift: 10 * scaleFactor },
+      medium: { entry: 65 * scaleFactor, drift: 26 * scaleFactor },
+      much:   { entry: 150 * scaleFactor, drift: 55 * scaleFactor }
+    };
+    const dist = dir === "none" ? { entry: 0, drift: 0 } : amountMap[amountKey];
+
+    const slideIn = Math.min(1, progress / 0.22);
+    const easeOut = 1 - Math.pow(1 - slideIn, 3);
+    const currentShift = (1 - easeOut) * dist.entry + (progress * dist.drift);
+
+    let xOffset = 0;
+    let yOffset = 0;
+
+    if (dir === "up") yOffset = currentShift;
+    else if (dir === "down") yOffset = -currentShift;
+    else if (dir === "left") xOffset = currentShift;
+    else if (dir === "right") xOffset = -currentShift;
+
+    const textAlpha = dir === "none" ? alpha : alpha * easeOut;
+
+    ctx.globalAlpha = Math.max(0, Math.min(1, textAlpha));
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const isLandscape = canvas.width > canvas.height;
+    const baseSize = isLandscape ? (canvas.width / 1920) : (canvas.width / 1080);
+    const sizeMap = {
+      small:  Math.round((isLandscape ? 68 : 54) * baseSize),
+      medium: Math.round((isLandscape ? 96 : 74) * baseSize),
+      large:  Math.round((isLandscape ? 132 : 98) * baseSize)
+    };
+    const fontSize = sizeMap[sizeKey];
+    ctx.font = `700 ${fontSize}px Inter, Montserrat, "Segoe UI", sans-serif`;
+
+    ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+
+    const words = text.toUpperCase().split(" ");
+    const lines = [];
+    let currentLine = "";
+    const maxWidth = canvas.width * 0.85;
+
+    for (const w of words) {
+      const test = currentLine ? currentLine + " " + w : w;
+      if (ctx.measureText(test).width > maxWidth && currentLine) {
+        lines.push(currentLine);
+        currentLine = w;
+      } else {
+        currentLine = test;
+      }
+    }
+    if (currentLine) lines.push(currentLine);
+
+    const lineHeight = fontSize * 1.22;
+    const startY = (canvas.height / 2) - ((lines.length - 1) * lineHeight) / 2 + yOffset;
+
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, (canvas.width / 2) + xOffset, startY + idx * lineHeight);
+    });
+
+    ctx.restore();
+  }
+
+  function renderFrameAtTime(elapsed, settings) {
+    const { durPerScene, zoomMax, dimLevel, fadeInDur, fadeOutDur, crossfadeDur, texts, totalDuration } = settings;
+
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const sceneIndex = Math.min(3, Math.floor(elapsed / durPerScene));
+    const sceneTime = elapsed - sceneIndex * durPerScene;
+    const sceneProgress = sceneTime / durPerScene;
+
+    const scale = sceneIndex % 2 === 0
+      ? 1 + zoomMax * sceneProgress
+      : 1 + zoomMax * (1 - sceneProgress);
+
+    if (sceneIndex > 0 && sceneTime < crossfadeDur) {
+      const prevScale = (sceneIndex - 1) % 2 === 0 ? 1 + zoomMax : 1;
+      drawMediaCover(mediaItems[sceneIndex - 1], sceneIndex - 1, prevScale, 1);
+      const fadeRatio = sceneTime / crossfadeDur;
+      drawMediaCover(mediaItems[sceneIndex], sceneIndex, scale, fadeRatio);
+    } else {
+      drawMediaCover(mediaItems[sceneIndex], sceneIndex, scale, 1);
+    }
+
+    if (dimLevel > 0) {
+      ctx.fillStyle = `rgba(0, 0, 0, ${dimLevel})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    let textAlpha = 1;
+    if (sceneTime > durPerScene - 0.4) {
+      textAlpha = Math.max(0, (durPerScene - sceneTime) / 0.4);
+    }
+    drawAnimatedText(texts[sceneIndex], sceneProgress, textAlpha);
+
+    if (fadeInDur > 0 && elapsed < fadeInDur) {
+      const blackAlpha = 1 - (elapsed / fadeInDur);
+      ctx.fillStyle = `rgba(0, 0, 0, ${blackAlpha})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    if (fadeOutDur > 0 && elapsed > totalDuration - fadeOutDur) {
+      const blackAlpha = (elapsed - (totalDuration - fadeOutDur)) / fadeOutDur;
+      ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(1, blackAlpha)})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function getSettings() {
+    const durPerScene = parseFloat(document.getElementById("duration").value);
+    const hasMediaMotion = document.getElementById("media-motion").checked;
+    return {
+      durPerScene,
+      zoomMax: hasMediaMotion ? (parseFloat(document.getElementById("zoom").value) / 100) : 0,
+      dimLevel: parseFloat(document.getElementById("dim").value) / 100,
+      fadeInDur: parseFloat(document.getElementById("fadein").value),
+      fadeOutDur: parseFloat(document.getElementById("fadeout").value),
+      crossfadeDur: 0.5,
+      texts: [0, 1, 2, 3].map(i => document.getElementById(`text-${i}`).value),
+      totalDuration: durPerScene * 4
+    };
+  }
+
+  function runPreview() {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    const statusEl = document.getElementById("status");
+    statusEl.className = "";
+
+    const settings = getSettings();
+    mediaItems.forEach(m => {
+      if (m && m.type === "video") {
+        m.el.currentTime = 0;
+        m.el.play().catch(() => {});
+      }
+    });
+
+    const startTime = performance.now();
+
+    function loop(now) {
+      const elapsed = (now - startTime) / 1000;
+      if (elapsed >= settings.totalDuration) {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        mediaItems.forEach(m => { if (m && m.type === "video") m.el.pause(); });
+        statusEl.textContent = "Förhandsgranskning klar. Klicka på Förhandsgranska för att spela igen.";
+        return;
+      }
+      statusEl.textContent = `Förhandsgranskning: ${elapsed.toFixed(1)} / ${settings.totalDuration.toFixed(1)} sek`;
+      renderFrameAtTime(elapsed, settings);
+      animFrameId = requestAnimationFrame(loop);
+    }
+
+    animFrameId = requestAnimationFrame(loop);
+  }
+
+  function seekVideo(videoEl, timeSec) {
+    return new Promise((resolve) => {
+      const dur = videoEl.duration || 1;
+      const target = timeSec % dur;
+      if (Math.abs(videoEl.currentTime - target) < 0.02) {
+        resolve();
+        return;
+      }
+      const onSeeked = () => {
+        videoEl.removeEventListener("seeked", onSeeked);
+        resolve();
+      };
+      videoEl.addEventListener("seeked", onSeeked);
+      videoEl.currentTime = target;
+      setTimeout(resolve, 150);
+    });
+  }
+
+  async function findWorkingVideoConfig(width, height, fps) {
+    if (typeof VideoEncoder === "undefined") return null;
+
+    const codecs = [
+      { codec: "avc1.640028", ext: "mp4", mux: "mp4" },
+      { codec: "avc1.4d002a", ext: "mp4", mux: "mp4" },
+      { codec: "avc1.42001f", ext: "mp4", mux: "mp4" },
+      { codec: "vp8",         ext: "webm", mux: "webm" }
+    ];
+
+    const accelerations = ["prefer-software", "no-preference", "prefer-hardware"];
+
+    for (const c of codecs) {
+      for (const acc of accelerations) {
+        const cfg = {
+          codec: c.codec,
+          width,
+          height,
+          bitrate: 5_000_000,
+          framerate: fps,
+          hardwareAcceleration: acc
+        };
+        try {
+          const support = await VideoEncoder.isConfigSupported(cfg);
+          if (support && support.supported) {
+            return { config: support.config, ext: c.ext, mux: c.mux };
+          }
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  function buildMp4File(chunks, avcDecoderConfig, width, height, fps) {
+    function box(type, ...arrays) {
+      let size = 8;
+      for (const a of arrays) size += a.byteLength;
+      const out = new Uint8Array(size);
+      const view = new DataView(out.buffer);
+      view.setUint32(0, size);
+      for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+      let offset = 8;
+      for (const a of arrays) {
+        out.set(new Uint8Array(a.buffer || a, a.byteOffset || 0, a.byteLength), offset);
+        offset += a.byteLength;
+      }
+      return out;
+    }
+    function u32(v) { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v); return b; }
+    function u16(v) { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v); return b; }
+    function zeros(n) { return new Uint8Array(n); }
+    function strBytes(s) { return new Uint8Array([...s].map(c => c.charCodeAt(0))); }
+
+    const timescale = 30000;
+    const sampleDuration = Math.round(timescale / fps);
+    const totalDuration = chunks.length * sampleDuration;
+
+    const ftyp = box("ftyp", strBytes("isom"), u32(0x200), strBytes("isomiso2avc1mp41"));
+
+    let mdatSize = 0;
+    for (const c of chunks) mdatSize += c.data.byteLength;
+    const mdatPayload = new Uint8Array(mdatSize);
+    let pos = 0;
+    for (const c of chunks) {
+      mdatPayload.set(c.data, pos);
+      pos += c.data.byteLength;
+    }
+    const mdat = box("mdat", mdatPayload);
+
+    const mvhd = box("mvhd",
+      zeros(4), u32(0), u32(0), u32(timescale), u32(totalDuration),
+      u32(0x00010000), u16(0x0100), zeros(10),
+      u32(0x00010000), zeros(12), u32(0x00010000), zeros(12), u32(0x40000000),
+      zeros(24), u32(2)
+    );
+
+    const tkhd = box("tkhd",
+      new Uint8Array([0, 0, 0, 3]), u32(0), u32(0), u32(1), u32(0), u32(totalDuration),
+      zeros(8), u16(0), u16(0), u16(0), u16(0),
+      u32(0x00010000), zeros(12), u32(0x00010000), zeros(12), u32(0x40000000),
+      u32(width << 16), u32(height << 16)
+    );
+
+    const mdhd = box("mdhd", zeros(4), u32(0), u32(0), u32(timescale), u32(totalDuration), u16(0x55c4), u16(0));
+    const hdlr = box("hdlr", zeros(4), zeros(4), strBytes("vide"), zeros(12), strBytes("VideoHandler\0"));
+    const vmhd = box("vmhd", new Uint8Array([0, 0, 0, 1]), zeros(8));
+    const urlBox = box("url ", new Uint8Array([0, 0, 0, 1]));
+    const dref = box("dref", zeros(4), u32(1), urlBox);
+    const dinf = box("dinf", dref);
+
+    const avcC = avcDecoderConfig ? box("avcC", new Uint8Array(avcDecoderConfig)) : box("avcC", new Uint8Array([1, 0x42, 0x00, 0x1f, 0xff, 0xe1, 0, 0, 1, 0, 0]));
+    const avc1 = box("avc1",
+      zeros(6), u16(1), zeros(16), u16(width), u16(height),
+      u32(0x00480000), u32(0x00480000), u32(0), u16(1), zeros(32), u16(0x0018), u16(0xffff),
+      avcC
+    );
+    const stsd = box("stsd", zeros(4), u32(1), avc1);
+    const stts = box("stts", zeros(4), u32(1), u32(chunks.length), u32(sampleDuration));
+
+    const syncIndices = [];
+    chunks.forEach((c, idx) => { if (c.isKey) syncIndices.push(idx + 1); });
+    const stssArr = new Uint8Array(syncIndices.length * 4);
+    const stssView = new DataView(stssArr.buffer);
+    syncIndices.forEach((val, i) => stssView.setUint32(i * 4, val));
+    const stss = box("stss", zeros(4), u32(syncIndices.length), stssArr);
+
+    const stsc = box("stsc", zeros(4), u32(1), u32(1), u32(1), u32(1));
+
+    const stszArr = new Uint8Array(chunks.length * 4);
+    const stszView = new DataView(stszArr.buffer);
+    chunks.forEach((c, i) => stszView.setUint32(i * 4, c.data.byteLength));
+    const stsz = box("stsz", zeros(4), u32(0), u32(chunks.length), stszArr);
+
+    const dummyStco = box("stco", zeros(4), u32(chunks.length), zeros(chunks.length * 4));
+    const dummyStbl = box("stbl", stsd, stts, stss, stsc, stsz, dummyStco);
+    const dummyMinf = box("minf", vmhd, dinf, dummyStbl);
+    const dummyMdia = box("mdia", mdhd, hdlr, dummyMinf);
+    const dummyTrak = box("trak", tkhd, dummyMdia);
+    const dummyMoov = box("moov", mvhd, dummyTrak);
+
+    let dataOffset = ftyp.byteLength + dummyMoov.byteLength + 8;
+    const stcoArr = new Uint8Array(chunks.length * 4);
+    const stcoView = new DataView(stcoArr.buffer);
+    chunks.forEach((c, i) => {
+      stcoView.setUint32(i * 4, dataOffset);
+      dataOffset += c.data.byteLength;
+    });
+
+    const stco = box("stco", zeros(4), u32(chunks.length), stcoArr);
+    const stbl = box("stbl", stsd, stts, stss, stsc, stsz, stco);
+    const minf = box("minf", vmhd, dinf, stbl);
+    const mdia = box("mdia", mdhd, hdlr, minf);
+    const trak = box("trak", tkhd, mdia);
+    const moov = box("moov", mvhd, trak);
+
+    const finalFile = new Uint8Array(ftyp.byteLength + moov.byteLength + mdat.byteLength);
+    finalFile.set(ftyp, 0);
+    finalFile.set(moov, ftyp.byteLength);
+    finalFile.set(mdat, ftyp.byteLength + moov.byteLength);
+    return finalFile;
+  }
+
+  async function exportVideo() {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    const statusEl = document.getElementById("status");
+    const dlBox = document.getElementById("download-link-box");
+    dlBox.innerHTML = "";
+
+    isExporting = true;
+    document.getElementById("btn-export").disabled = true;
+    document.getElementById("btn-preview").disabled = true;
+    statusEl.className = "recording";
+    statusEl.textContent = "Kontrollerar videokodare...";
+
+    const settings = getSettings();
+    const fps = 30;
+    const totalFrames = Math.round(settings.totalDuration * fps);
+    const width = canvas.width;
+    const height = canvas.height;
+
+    mediaItems.forEach(m => { if (m && m.type === "video") m.el.pause(); });
+
+    try {
+      const supported = await findWorkingVideoConfig(width, height, fps);
+
+      if (supported && supported.mux === "mp4") {
+        const encodedChunks = [];
+        let avcDescription = null;
+        let encoderError = null;
+
+        const encoder = new VideoEncoder({
+          output: (chunk, meta) => {
+            if (meta && meta.decoderConfig && meta.decoderConfig.description && !avcDescription) {
+              avcDescription = meta.decoderConfig.description;
+            }
+            const buf = new Uint8Array(chunk.byteLength);
+            chunk.copyTo(buf);
+            encodedChunks.push({
+              data: buf,
+              isKey: chunk.type === "key"
+            });
+          },
+          error: (e) => {
+            encoderError = e;
+          }
+        });
+
+        encoder.configure(supported.config);
+
+        for (let frameIdx = 0; frameIdx < totalFrames; frameIdx++) {
+          if (encoderError) throw encoderError;
+
+          const elapsed = frameIdx / fps;
+          const sceneIndex = Math.min(3, Math.floor(elapsed / settings.durPerScene));
+          const sceneTime = elapsed - sceneIndex * settings.durPerScene;
+
+          const currentMedia = mediaItems[sceneIndex];
+          if (currentMedia && currentMedia.type === "video") {
+            await seekVideo(currentMedia.el, sceneTime);
+          }
+
+          renderFrameAtTime(elapsed, settings);
+
+          const bmp = await createImageBitmap(canvas);
+          const timestampUs = Math.round(elapsed * 1_000_000);
+          const frame = new VideoFrame(bmp, { timestamp: timestampUs, duration: Math.round(1_000_000 / fps) });
+          bmp.close();
+
+          encoder.encode(frame, { keyFrame: frameIdx % 30 === 0 });
+          frame.close();
+
+          while (encoder.encodeQueueSize > 5) {
+            await new Promise(r => setTimeout(r, 10));
+          }
+
+          if (frameIdx % 10 === 0) {
+            const pct = Math.round((frameIdx / totalFrames) * 100);
+            statusEl.textContent = `Renderar MP4 (H.264)... ${pct}%`;
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+
+        await encoder.flush();
+        encoder.close();
+        if (encoderError) throw encoderError;
+
+        if (encodedChunks.length === 0) {
+          throw new Error("Videokodaren producerade 0 bildrutor. Prova formatet '16:9 HD (1280×720)' i listan.");
+        }
+
+        const mp4Bytes = buildMp4File(encodedChunks, avcDescription, width, height, fps);
+        const blob = new Blob([mp4Bytes], { type: "video/mp4" });
+        finishDownload(blob, "promo-anthias.mp4", statusEl, dlBox);
+        return;
+      }
+
+      statusEl.textContent = "Spelar in WebM (stöds av Anthias)... 0%";
+      const stream = canvas.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8") ? "video/webm;codecs=vp8" : "video/webm";
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
+      const webmChunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) webmChunks.push(e.data); };
+
+      const stopped = new Promise(r => { rec.onstop = r; });
+      rec.start(250);
+
+      const startT = performance.now();
+      while (true) {
+        const elapsed = (performance.now() - startT) / 1000;
+        if (elapsed >= settings.totalDuration) break;
+        renderFrameAtTime(elapsed, settings);
+        const pct = Math.min(99, Math.round((elapsed / settings.totalDuration) * 100));
+        statusEl.textContent = `Spelar in WebM... ${pct}% (håll fönstret synligt)`;
+        await new Promise(r => requestAnimationFrame(r));
+      }
+
+      rec.stop();
+      await stopped;
+
+      const blob = new Blob(webmChunks, { type: mime });
+      if (blob.size < 1000) {
+        throw new Error("Inspelningen gav 0 byte. Se till att webbläsarfönstret är synligt på skärmen.");
+      }
+      finishDownload(blob, "promo-anthias.webm", statusEl, dlBox);
+
+    } catch (err) {
+      console.error(err);
+      statusEl.className = "error";
+      statusEl.textContent = `Exportfel: ${err.message}`;
+    } finally {
+      isExporting = false;
+      document.getElementById("btn-export").disabled = false;
+      document.getElementById("btn-preview").disabled = false;
+    }
+  }
+
+  function finishDownload(blob, filename, statusEl, dlBox) {
+    const sizeMb = (blob.size / 1024 / 1024).toFixed(2);
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    dlBox.innerHTML = `<a class="download-btn" href="${url}" download="${filename}">⬇ Ladda ner ${filename} (${sizeMb} MB)</a>`;
+    statusEl.className = "";
+    statusEl.textContent = `Klar! Skapade ${filename} (${sizeMb} MB) redo för Anthias.`;
+  }
+
+  document.getElementById("btn-preview").addEventListener("click", runPreview);
+  document.getElementById("btn-export").addEventListener("click", exportVideo);
+  document.getElementById("btn-reset").addEventListener("click", clearAllSavedData);
+
+  window.addEventListener("load", async () => {
+    loadSettingsFromStorage();
+    const loadPromises = [];
+    for (let i = 0; i < 4; i++) {
+      loadPromises.push(
+        loadMediaFromDB(i).then(saved => {
+          if (saved && saved.blob) {
+            return loadBlobIntoSlot(i, saved.blob, saved.name, saved.type, false);
+          }
+        })
+      );
+    }
+    await Promise.all(loadPromises);
+    runPreview();
+  });
+</script>
+</body>
+</html>
